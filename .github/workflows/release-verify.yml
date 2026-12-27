@@ -80,13 +80,13 @@ jobs:
       - name: Generate SBOM (CycloneDX + SPDX)
         run: |
           pip install cyclonedx-bom spdx-tools
-          cyclonedx-py -r services/orchestrator/requirements.txt -o docs/sbom-orchestrator.cyclonedx.json --format json || true
-          cyclonedx-py -r services/mcp-server/requirements.txt -o docs/sbom-mcp.cyclonedx.json --format json || true
-          cyclonedx-py -r services/gateway/requirements.txt -o docs/sbom-gateway.cyclonedx.json --format json || true
-          cyclonedx-py -r services/auth-broker/requirements.txt -o docs/sbom-auth.cyclonedx.json --format json || true
-          cyclonedx-py -r services/privacy-proxy/requirements.txt -o docs/sbom-privacy.cyclonedx.json --format json || true
-          cyclonedx-py -r services/telemetry/requirements.txt -o docs/sbom-telemetry.cyclonedx.json --format json || true
-          ls -la docs/sbom-*.json
+          cyclonedx-py requirements services/orchestrator/requirements.txt -o docs/sbom-orchestrator.cyclonedx.json --of JSON || true
+          cyclonedx-py requirements services/mcp-server/requirements.txt -o docs/sbom-mcp.cyclonedx.json --of JSON || true
+          cyclonedx-py requirements services/gateway/requirements.txt -o docs/sbom-gateway.cyclonedx.json --of JSON || true
+          cyclonedx-py requirements services/auth-broker/requirements.txt -o docs/sbom-auth.cyclonedx.json --of JSON || true
+          cyclonedx-py requirements services/privacy-proxy/requirements.txt -o docs/sbom-privacy.cyclonedx.json --of JSON || true
+          cyclonedx-py requirements services/telemetry/requirements.txt -o docs/sbom-telemetry.cyclonedx.json --of JSON || true
+          ls -la docs/sbom-*.json || true
 
       - name: Build Docker Compose Images
         run: docker compose build
