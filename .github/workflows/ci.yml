@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    services:
+      qdrant:
+        image: qdrant/qdrant:v1.11.0
+        ports:
+          - 6333:6333
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r services/orchestrator/requirements.txt
+          pip install -r services/orchestrator/requirements-dev.txt
+          pip install -r services/mcp-server/requirements.txt
+          pip install -r services/gateway/requirements.txt
+
+      - name: Lint with ruff
+        run: |
+          ruff check services/orchestrator services/mcp-server services/gateway || true
+          ruff format --check services/orchestrator services/mcp-server services/gateway || true
+
+      - name: Run deterministic eval suite (pytest)
+        run: |
+          pytest services/orchestrator/tests/ -v --tb=short
+
+      - name: Export eval report
+        if: always()
+        run: |
+          pytest services/orchestrator/tests/ --tb=short -q > eval-report.txt 2>&1 || true
+          cat eval-report.txt
+
+      - name: Upload eval report artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-report
+          path: eval-report.txt
+
+      - name: Helm lint (if helm available)
+        run: |
+          if command -v helm >/dev/null 2>&1; then helm lint ./helm/enterprise-ai; else echo "helm not installed — skipping helm lint"; fi

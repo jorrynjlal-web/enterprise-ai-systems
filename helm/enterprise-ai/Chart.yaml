@@ -1,0 +1,21 @@
+apiVersion: v2
+name: enterprise-ai
+description: Enterprise AI Systems — MCP, LangGraph orchestration, Qdrant retrieval, model-agnostic gateway
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+
+keywords:
+  - ai
+  - langgraph
+  - mcp
+  - qdrant
+  - enterprise
+  - guardrails
+
+home: https://yourdomain.example.com
+sources:
+  - https://github.com/yourorg/enterprise-ai-systems
+maintainers:
+  - name: Your AI Systems Engineering Practice
+    email: engineering@yourdomain.example.com

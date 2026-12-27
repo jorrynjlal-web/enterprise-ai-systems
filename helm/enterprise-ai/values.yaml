@@ -1,0 +1,106 @@
+# =============================================================================
+# Enterprise AI Systems — Helm Values (production defaults)
+# Override with a production values file: -f values.prod.yaml
+# NEVER commit secrets to this file. Use sealed-secrets or external-secret.
+# =============================================================================
+
+replicaCount: 2
+
+image:
+  repository: yourregistry.example.com/enterprise-ai
+  pullPolicy: IfNotPresent
+  tag: "1.0.0"
+
+nameOverride: ""
+fullnameOverride: ""
+
+serviceAccount:
+  create: true
+  annotations: {}
+  name: ""
+
+podAnnotations: {}
+podLabels: {}
+
+podSecurityContext: {}
+securityContext: {}
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  hosts:
+    - host: chart-example.local
+      paths:
+        - path: /
+          pathType: Prefix
+  tls: []
+
+resources: {}
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 100
+  targetCPUUtilizationPercentage: 80
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+
+orchestrator:
+  port: 8000
+  replicaCount: 2
+  env:
+    APP_ENV: production
+    LOG_LEVEL: INFO
+  secretEnv:
+    - name: CLAUDE_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: enterprise-ai-secrets
+          key: claude-api-key
+    - name: OPENAI_API_KEY
+      valueFrom:
+        secretKeyRef:
+          name: enterprise-ai-secrets
+          key: openai-api-key
+
+mcpServer:
+  port: 8001
+  replicaCount: 1
+  requireHitlFor: "erp_write,record_delete,account_close,email_send"
+
+gateway:
+  port: 8002
+  replicaCount: 1
+  dailySpendCapClaudeUsd: "100.0"
+  dailySpendCapOpenaiUsd: "100.0"
+
+qdrant:
+  enabled: true
+  port: 6333
+  persistence:
+    enabled: true
+    storageClass: ""
+    accessMode: ReadWriteOnce
+    size: 20Gi
+
+observability:
+  logFormat: json
+  auditLogRetentionDays: 90
+  traceSamplingRate: 1.0
+
+guardrails:
+  verificationMode: strict
+  defaultSpendCapUsd: "500.0"
+  dailySpendCapUsd: "5000.0"
+  enableRbacChecks: true
+  enableBusinessRuleChecks: true
+
+# =============================================================================
+# END OF FILE
+# =============================================================================

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>One-Page Capability Sheet — Enterprise AI Systems Engineering Practice</title>
+<style>
+  @page { size: Letter; margin: 14mm 16mm; }
+  * { box-sizing: border-box; }
+  body { font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; color: #111827; line-height: 1.5; font-size: 10.5px; margin: 0; }
+  .wrap { max-width: 100%; }
+  .letterhead { border-bottom: 3px solid #111827; padding-bottom: 10px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: baseline; }
+  .brand { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; color: #111827; }
+  .brand sub { font-size: 9px; color: #6b7280; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+  .contact { font-size: 8.5px; color: #6b7280; text-align: right; line-height: 1.4; }
+  .contact b { color: #111827; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: #374151; margin: 18px 0 6px; border-bottom: 1px solid #e5e7eb; padding-bottom: 3px; }
+  p { margin: 4px 0 8px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; font-size: 8.8px; }
+  th { background: #111827; color: #fff; font-weight: 700; text-align: left; padding: 5px 7px; font-size: 8px; text-transform: uppercase; letter-spacing: 0.05em; }
+  td { border: 1px solid #d1d5db; padding: 4px 7px; vertical-align: top; }
+  tr:nth-child(even) td { background: #f9fafb; }
+  .tag { display: inline-block; background: #eef2ff; color: #1d4ed8; border: 1px solid #bfdbfe; border-radius: 4px; padding: 1px 6px; font-size: 7.5px; font-weight: 700; margin-right: 4px; margin-bottom: 3px; }
+  ul { margin: 4px 0 8px; padding-left: 14px; }
+  li { margin-bottom: 3px; }
+  .rule { border-top: 1px solid #e5e7eb; margin: 14px 0; }
+  .footer { margin-top: 16px; font-size: 7.5px; color: #6b7280; border-top: 1px solid #e5e7eb; padding-top: 6px; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media print { body { font-size: 9.5px; } .no-print { display: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="letterhead">
+    <div class="brand">Enterprise AI Systems <sub>Engineering Practice</sub></div>
+    <div class="contact">
+      <b>engineering@yourdomain.example.com</b><br>
+      https://yourdomain.example.com<br>
+      Specialized partner for enterprise AI delivery under fixed-milestone SoW
+    </div>
+  </div>
+
+  <h2>What We Ship</h2>
+  <p>A production-grade, self-contained AI orchestration reference module that drops cleanly into an enterprise client's VPC or on-prem cluster. Not a chatbot wrapper — a governed, auditable, containerized AI backend.</p>
+  <table>
+    <thead><tr><th style="width:22%">Layer</th><th style="width:30%">Stack</th><th>What It Does</th></tr></thead>
+    <tbody>
+      <tr><td><b>Core Orchestration</b></td><td>FastAPI + LangGraph (Python)</td><td>Deterministic routing, multi-agent state graph, audit trail</td></tr>
+      <tr><td><b>Tool Isolation</b></td><td>MCP Server</td><td>Read-only vs write/destructive separation; strict JSON schema validation</td></tr>
+      <tr><td><b>Verification Gate</b></td><td>Python middleware</td><td>RBAC, business rules, spend caps, HITL approval before external API/ERP calls</td></tr>
+      <tr><td><b>Private Retrieval</b></td><td>Qdrant (containerized)</td><td>Hybrid keyword + dense vector search; tenant namespace isolation (no cross-tenant bleed)</td></tr>
+      <tr><td><b>Model Gateway</b></td><td>Python proxy</td><td>Plug-and-play: Claude / OpenAI (cloud) ↔ Qwen / DeepSeek (Ollama / vLLM, private); daily spend caps</td></tr>
+      <tr><td><b>Deployment</b></td><td>Docker Compose / Helm</td><td>One-command spin-up; `.env.example`; zero hardcoded secrets</td></tr>
+      <tr><td><b>Observability</b></td><td>Structured JSON logs</td><td><code>trace_id</code>, <code>tenant_id</code>, prompt hash, tool called, approval state, token cost, latency</td></tr>
+      <tr><td><b>Quality</b></td><td>pytest eval harness</td><td>20–50 edge-case payloads; pass/fail CI report</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two-col">
+    <div>
+      <h2>Target Verticals</h2>
+      <ul>
+        <li><b>Fintech</b> — payment orchestration, fraud tooling, KYC/AML agent sidecars</li>
+        <li><b>ERP/CRM</b> — isolated API agents for SAP, NetSuite, Dynamics, Salesforce (no core modification)</li>
+        <li><b>Regulated ops</b> — healthcare, insurance, logistics where data residency and auditability are mandatory</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Engagement Model</h2>
+      <p>Fixed-milestone Statement of Work under a signed MSA:</p>
+      <ul>
+        <li><b>$10K–$25K wedge</b> — 40% on signature / 40% on staging acceptance / 20% on production handover</li>
+        <li><b>$100K+ multi-month</b> — phase-gated tranches, NET 15/30 via SWIFT wire</li>
+      </ul>
+      <p style="margin-top:6px"><b>Deterministic acceptance criteria:</b> ≥95% schema pass rate across 50 payloads; &lt;2s P95 routing latency; zero unauthorized write calls; full IP handover on payment.</p>
+    </div>
+  </div>
+
+  <div class="rule"></div>
+
+  <h2>Why Clients Buy From a Practice, Not a Freelancer</h2>
+  <ul>
+    <li>Containerized delivery that clears InfoSec without pulling senior architects off core systems</li>
+    <li>Deterministic eval suite — QA can verify before any production touch</li>
+    <li>Zero third-party data retention; clean IP assignment; human-in-the-loop gates</li>
+    <li>B2B website, custom domain, mNDA/MSA/SoW templates ready for procurement</li>
+  </ul>
+
+  <div class="two-col" style="margin-top:4px">
+    <div>
+      <p style="margin:0"><b>Contact:</b> engineering@yourdomain.example.com</p>
+    </div>
+    <div style="text-align:right">
+      <p style="margin:0"><b>Live trace demo:</b> https://yourdomain.example.com/demo</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    This is a capability document, not an offer or contract. All engagements subject to executed MSA and SoW.
+  </div>
+</div>
+</body>
+</html>

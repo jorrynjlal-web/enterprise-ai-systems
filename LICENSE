@@ -1,0 +1,47 @@
+Proprietary License — Enterprise AI Systems Reference Module
+
+Copyright (c) 2026 [Your AI Systems Engineering Practice] ([yourdomain.example.com])
+All rights reserved.
+
+This reference module (the "Software") is provided to the Client or prime
+contractor solely for evaluation and deployment under a executed Master
+Services Agreement (MSA) and Statement of Work (SoW). Use, copy, modification,
+distribution, or deployment of the Software outside the scope of a signed MSA
+and SoW is strictly prohibited.
+
+## Intellectual Property
+
+Upon full payment of each milestone under the applicable SoW, the Client (or
+prime contractor) owns 100% of all right, title, and interest in the custom
+deliverables for that milestone, including source code, documentation,
+configurations, and eval fixtures, as set out in the MSA Section 4 (IP
+Assignment) and the SoW Section 8 (IP Handover).
+
+The Practice retains ownership of its pre-existing tools, frameworks,
+methodologies, and general know-how ("Background IP"), and grants the Client a
+non-exclusive, non-transferable, royalty-free license to use Background IP solely
+as incorporated into the deliverables.
+
+## Data Handling
+
+- The Practice shall not train, fine-tune, or improve any machine-learning model
+  using Client data or Confidential Information.
+- The Practice shall not store Client PII outside the Client's VPC or on-prem
+  environment. All processing occurs within Client-controlled infrastructure
+  (Docker / Helm deployment).
+
+## Warranty
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+PRACTICE BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY, WHETHER IN AN
+ACTION OF CONTRACT, TORT, OR OTHERWISE, ARISING FROM, OUT OF, OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE, except as
+expressly set out in the executed MSA (Limitation of Liability, Section 6).
+
+## Governing Law
+
+As per the executed MSA, Section 11.
+
+Questions: engineering@yourdomain.example.com
