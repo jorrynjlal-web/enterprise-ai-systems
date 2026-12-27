@@ -16,9 +16,9 @@ can ramp safely:
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Any, Optional
+from typing import Any
 
 import structlog
 from pydantic import BaseModel, ConfigDict, Field
@@ -58,7 +58,7 @@ class PolicyRule(BaseModel):
     action: PolicyDecision
     applies_to_tools: list[str] = Field(default_factory=list)
     min_autonomy_level: AutonomyLevel = AutonomyLevel.LEVEL_1_ASSISTED
-    max_spend_usd: Optional[float] = None
+    max_spend_usd: float | None = None
     enabled: bool = True
 
 
@@ -73,10 +73,10 @@ class ExceptionCase(BaseModel):
     tool_name: str
     reason: str
     status: ExceptionStatus = ExceptionStatus.PENDING
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    resolved_at: Optional[datetime] = None
-    resolution: Optional[str] = None
-    resolved_by: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    resolved_at: datetime | None = None
+    resolution: str | None = None
+    resolved_by: str | None = None
 
 
 class PolicyEvaluation(BaseModel):
@@ -88,9 +88,9 @@ class PolicyEvaluation(BaseModel):
     decision: PolicyDecision
     autonomy_level: AutonomyLevel
     rules_applied: list[str] = Field(default_factory=list)
-    reason: Optional[str] = None
-    exception_id: Optional[str] = None
-    spend_capped_at_usd: Optional[float] = None
+    reason: str | None = None
+    exception_id: str | None = None
+    spend_capped_at_usd: float | None = None
 
 
 class PolicyEngine:
@@ -154,8 +154,8 @@ class PolicyEngine:
         tenant_id: str,
         arguments: dict[str, Any],
         caller_role: str = "analyst",
-        caller_tenant_id: Optional[str] = None,
-        confidence_score: Optional[float] = None,
+        caller_tenant_id: str | None = None,
+        confidence_score: float | None = None,
     ) -> PolicyEvaluation:
         """Evaluate a proposed tool call against policy rules.
 
@@ -165,14 +165,16 @@ class PolicyEngine:
         level = self.get_autonomy_level(tenant_id)
         rules_applied: list[str] = []
         decision = PolicyDecision.ALLOW
-        reason: Optional[str] = None
-        exception_id: Optional[str] = None
+        reason: str | None = None
+        exception_id: str | None = None
 
         # Check tenant isolation first (always enforced)
         if caller_tenant_id and caller_tenant_id != tenant_id:
             decision = PolicyDecision.DENY
             reason = "cross_tenant_access_denied"
-            logger.warning("policy.denied_cross_tenant", tool=tool_name, tenant_id=tenant_id)
+            logger.warning(
+                "policy.denied_cross_tenant", tool=tool_name, tenant_id=tenant_id
+            )
             return PolicyEvaluation(
                 tool_name=tool_name,
                 decision=decision,
@@ -201,11 +203,16 @@ class PolicyEngine:
                     break
             elif rule.rule_id == "spend_cap_write_tools":
                 est_spend = arguments.get("spend_estimate_usd", 0.0)
-                if isinstance(est_spend, (int, float)) and est_spend > rule.max_spend_usd:
+                if (
+                    isinstance(est_spend, (int, float))
+                    and est_spend > rule.max_spend_usd
+                ):
                     if level == AutonomyLevel.LEVEL_3_AUTONOMOUS:
                         # Auto-commit under cap, defer over cap
                         decision = PolicyDecision.DEFER_HITL
-                        reason = f"spend_cap_exceeded_{est_spend}_over_{rule.max_spend_usd}"
+                        reason = (
+                            f"spend_cap_exceeded_{est_spend}_over_{rule.max_spend_usd}"
+                        )
                         break
                     else:
                         decision = PolicyDecision.DEFER_HITL
@@ -269,7 +276,7 @@ class PolicyEngine:
         exception.status = ExceptionStatus.RESOLVED
         exception.resolution = resolution
         exception.resolved_by = resolved_by
-        exception.resolved_at = datetime.now(timezone.utc)
+        exception.resolved_at = datetime.now(UTC)
         logger.info(
             "policy.exception_resolved",
             exception_id=exception_id,
@@ -280,7 +287,7 @@ class PolicyEngine:
 
 
 # Module-level singleton
-_policy_engine: Optional[PolicyEngine] = None
+_policy_engine: PolicyEngine | None = None
 
 
 def get_policy_engine() -> PolicyEngine:

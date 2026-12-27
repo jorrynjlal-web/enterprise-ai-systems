@@ -44,7 +44,7 @@ def _hash_prompt(prompt: str | None) -> str | None:
 def _add_prompt_hash(
     logger: Any, method_name: str, event_dict: dict[str, Any]
 ) -> dict[str, Any]:
-    if "prompt" in event_dict and event_dict["prompt"]:
+    if event_dict.get("prompt"):
         event_dict["prompt_hash"] = _hash_prompt(event_dict.pop("prompt"))
     return event_dict
 

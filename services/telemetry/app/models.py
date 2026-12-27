@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
-from typing import Any, Optional
+from datetime import UTC, datetime
+from typing import Any
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -19,12 +19,12 @@ class SpanEvent(BaseModel):
     tenant_id: str
     name: str  # e.g., "agent.run", "tool.call", "mcp.call"
     kind: str  # "server", "client", "producer", "consumer"
-    start_time: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    end_time: Optional[datetime] = None
-    duration_ms: Optional[float] = None
+    start_time: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    end_time: datetime | None = None
+    duration_ms: float | None = None
     attributes: dict[str, Any] = Field(default_factory=dict)
     status: str = "ok"  # ok, error, cancelled
-    error_message: Optional[str] = None
+    error_message: str | None = None
 
 
 class AuditRecord(BaseModel):
@@ -33,13 +33,13 @@ class AuditRecord(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
 
     record_id: str = Field(default_factory=lambda: uuid4().hex)
-    timestamp_utc: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    timestamp_utc: datetime = Field(default_factory=lambda: datetime.now(UTC))
     actor_ssn: str  # who (SSO subject)
     action: str  # what (tool + payload hash)
     target_system: str  # where (system/model version)
     business_context: str  # why
-    confidence_score: Optional[float] = Field(default=None, ge=0, le=1)
-    human_override: Optional[str] = None  # human override action
+    confidence_score: float | None = Field(default=None, ge=0, le=1)
+    human_override: str | None = None  # human override action
     tenant_id: str
     trace_id: str
     span_id: str

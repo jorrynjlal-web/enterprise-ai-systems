@@ -8,14 +8,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.models import SpanEvent
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
 from opentelemetry.sdk.resources import Resource
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import BatchSpanProcessor
-from opentelemetry.semconv.trace import SpanAttributes
-
-from app.models import SpanEvent
 
 
 class GenAITracer:
@@ -31,7 +29,9 @@ class GenAITracer:
             }
         )
         provider = TracerProvider(resource=resource)
-        otlp_endpoint = "http://otel-collector:4318"  # configurable via env in production
+        otlp_endpoint = (
+            "http://otel-collector:4318"  # configurable via env in production
+        )
         exporter = OTLPSpanExporter(endpoint=otlp_endpoint)
         provider.add_span_processor(BatchSpanProcessor(exporter))
         trace.set_tracer_provider(provider)
@@ -42,7 +42,9 @@ class GenAITracer:
         span = self._tracer.start_span(
             name=event.name,
             context=None,
-            kind=trace.SpanKind.SERVER if event.kind == "server" else trace.SpanKind.CLIENT,
+            kind=trace.SpanKind.SERVER
+            if event.kind == "server"
+            else trace.SpanKind.CLIENT,
             start_time=event.start_time,
         )
         for key, value in event.attributes.items():
@@ -58,4 +60,6 @@ class GenAITracer:
         else:
             span.end()
         if event.status != "ok":
-            span.set_status(trace.Status(trace.StatusCode.ERROR, event.error_message or ""))
+            span.set_status(
+                trace.Status(trace.StatusCode.ERROR, event.error_message or "")
+            )

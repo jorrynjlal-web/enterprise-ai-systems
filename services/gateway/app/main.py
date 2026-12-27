@@ -25,7 +25,6 @@ _daily_spend: dict[str, float] = {}
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    import os
 
     logger.info("gateway.started", version="1.0.0")
     yield
@@ -171,7 +170,9 @@ def _select_provider(tenant_id: str, prompt: str, headers: dict[str, str]) -> st
     return "claude"
 
 
-def _enforce_acl(tenant_id: str, user_id: str, tool_name: str, headers: dict[str, str]) -> None:
+def _enforce_acl(
+    tenant_id: str, user_id: str, tool_name: str, headers: dict[str, str]
+) -> None:
     """Enforce per-user ACL filtering for retrieval tools.
 
     Checks that the caller's SSO role/group permits access to the
@@ -195,11 +196,21 @@ def _stub_arguments(tool_name: str, body: dict[str, Any]) -> dict[str, Any]:
     if tool_name == "erp_read":
         return {**base, "endpoint": "/erp/invoices", "params": {}}
     if tool_name == "erp_write":
-        return {**base, "endpoint": "/erp/invoices", "payload": {}, "idempotency_key": "idem-001"}
+        return {
+            **base,
+            "endpoint": "/erp/invoices",
+            "payload": {},
+            "idempotency_key": "idem-001",
+        }
     if tool_name == "crm_update":
         return {**base, "record_id": "rec-001", "fields": {}}
     if tool_name == "email_send":
-        return {**base, "to": "user@example.com", "subject": "Update", "body": prompts[:500]}
+        return {
+            **base,
+            "to": "user@example.com",
+            "subject": "Update",
+            "body": prompts[:500],
+        }
     if tool_name == "record_delete":
         return {**base, "record_id": "rec-001", "confirm_delete": True}
     if tool_name == "account_close":
@@ -210,7 +221,9 @@ def _stub_arguments(tool_name: str, body: dict[str, Any]) -> dict[str, Any]:
 def _stub_synthesis(prompt: str, tool_results: list[dict[str, Any]]) -> str:
     if not tool_results:
         return "I processed your request but no tools returned data."
-    summaries = [r.get("result", {}).get("data", {}).get("summary", "") for r in tool_results]
+    summaries = [
+        r.get("result", {}).get("data", {}).get("summary", "") for r in tool_results
+    ]
     return "Based on the retrieved records: " + "; ".join(s for s in summaries if s)
 
 

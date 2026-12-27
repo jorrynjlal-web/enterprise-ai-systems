@@ -12,16 +12,19 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
-
-from app.logging import clear_trace_context, configure_logging, get_logger, set_trace_context
-from app.models import AgentRequest, AgentResponse, HealthResponse, VerificationDecision
+from app.gateway_client import GatewayClient
+from app.logging import (
+    clear_trace_context,
+    configure_logging,
+    get_logger,
+    set_trace_context,
+)
 from app.mcp_client import MCPClient
+from app.models import AgentRequest, AgentResponse, HealthResponse, VerificationDecision
 from app.orchestrator import AgentOrchestrator
 from app.verification import VerificationGate
-
-from app.gateway_client import GatewayClient
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 logger = get_logger("orchestrator.app")
 
@@ -53,7 +56,8 @@ async def lifespan(app: FastAPI):
         default_spend_cap_usd=float(os.getenv("DEFAULT_SPEND_CAP_USD", "500.0")),
         daily_spend_cap_usd=float(os.getenv("DAILY_SPEND_CAP_USD", "5000.0")),
         enable_rbac=os.getenv("ENABLE_RBAC_CHECKS", "true").lower() == "true",
-        enable_business_rules=os.getenv("ENABLE_BUSINESS_RULE_CHECKS", "true").lower() == "true",
+        enable_business_rules=os.getenv("ENABLE_BUSINESS_RULE_CHECKS", "true").lower()
+        == "true",
     )
     _orchestrator = AgentOrchestrator(
         mcp_client=_mcp_client,
@@ -140,7 +144,7 @@ async def run_agent(request: AgentRequest) -> AgentResponse:
         return response
     except HTTPException:
         raise
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         logger.error("agent.run.failed", error=str(exc), tenant_id=request.tenant_id)
         raise HTTPException(status_code=500, detail=str(exc)) from exc
 
@@ -160,6 +164,7 @@ async def verify_tool(
 
     try:
         from app.models import ToolCategory as _TC
+
         cat = _TC(category)
     except ValueError:
         raise HTTPException(status_code=400, detail=f"invalid category: {category}")

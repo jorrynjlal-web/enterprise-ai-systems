@@ -17,10 +17,8 @@ import time
 from typing import Any
 
 import jsonschema
-
 from app.logging import get_logger
 from app.models import (
-    ApprovalState,
     ToolCategory,
     VerificationDecision,
     VerificationResult,
@@ -76,7 +74,7 @@ class VerificationGate:
             tool_name=tool_name,
             category=category,
             result=VerificationResult.PASS,
-            timestamp=datetime.datetime.now(datetime.timezone.utc),
+            timestamp=datetime.datetime.now(datetime.UTC),
         )
 
         # --- RBAC check ---
@@ -84,7 +82,9 @@ class VerificationGate:
             allowed = self._role_tool_map.get(user_role, set())
             if "*" not in allowed and tool_name not in allowed:
                 decision.result = VerificationResult.FAIL
-                decision.reason = f"rbac_denied: role '{user_role}' may not call '{tool_name}'"
+                decision.reason = (
+                    f"rbac_denied: role '{user_role}' may not call '{tool_name}'"
+                )
                 decision.rbac_passed = False
                 logger.warning(
                     "gate.rbac_denied",
@@ -99,7 +99,11 @@ class VerificationGate:
         # --- Business rules / spend cap ---
         if self.enable_business_rules:
             spent_today = self._daily_spend.get(tenant_id, 0.0)
-            estimate = arguments.get("spend_estimate_usd", 0.0) if isinstance(arguments, dict) else 0.0
+            estimate = (
+                arguments.get("spend_estimate_usd", 0.0)
+                if isinstance(arguments, dict)
+                else 0.0
+            )
             if spent_today + estimate > self.daily_spend_cap_usd:
                 decision.result = VerificationResult.FAIL
                 decision.reason = (
@@ -125,11 +129,18 @@ class VerificationGate:
             decision.spend_capped_at_usd = cap
 
         # --- HITL requirement for write / destructive ---
-        requires_hitl = require_hitl or category in {ToolCategory.WRITE, ToolCategory.DESTRUCTIVE}
+        requires_hitl = require_hitl or category in {
+            ToolCategory.WRITE,
+            ToolCategory.DESTRUCTIVE,
+        }
         if requires_hitl:
             decision.requires_hitl = True
-            decision.result = VerificationResult.PASS  # passes but pauses for human approval
-            decision.reason = f"hitl_required: {category.value} tool needs human approval"
+            decision.result = (
+                VerificationResult.PASS
+            )  # passes but pauses for human approval
+            decision.reason = (
+                f"hitl_required: {category.value} tool needs human approval"
+            )
 
         # --- Schema validation (if expected schema provided) ---
         if expected_schema:
@@ -162,7 +173,9 @@ class VerificationGate:
 
     def record_spend(self, tenant_id: str, amount_usd: float) -> None:
         """Record actual spend after a successful call (for daily cap tracking)."""
-        self._daily_spend[tenant_id] = self._daily_spend.get(tenant_id, 0.0) + amount_usd
+        self._daily_spend[tenant_id] = (
+            self._daily_spend.get(tenant_id, 0.0) + amount_usd
+        )
 
     def reset_daily_spend(self, tenant_id: str) -> None:
         """Reset daily spend counter (called by a midnight cron in production)."""

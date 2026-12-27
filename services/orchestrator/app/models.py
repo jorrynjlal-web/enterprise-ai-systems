@@ -10,9 +10,9 @@ from __future__ import annotations
 from datetime import datetime
 from enum import Enum
 from typing import Any
-from uuid import UUID, uuid4
+from uuid import uuid4
 
-from pydantic import BaseModel, Field, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class ToolCategory(str, Enum):
@@ -39,12 +39,27 @@ class AgentRequest(BaseModel):
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
-    tenant_id: str = Field(..., min_length=1, max_length=128, description="Tenant namespace for data isolation")
-    trace_id: str | None = Field(default=None, description="Client-provided trace ID for distributed tracing")
-    prompt: str = Field(..., min_length=1, max_length=12000, description="User prompt / task")
-    tools_allowed: list[str] = Field(default_factory=list, description="Explicitly permitted tool names for this run")
-    spend_cap_usd: float | None = Field(default=None, ge=0, le=10000, description="Per-run spending cap override")
-    require_hitl: bool = Field(default=False, description="Force human-in-the-loop approval before any write")
+    tenant_id: str = Field(
+        ...,
+        min_length=1,
+        max_length=128,
+        description="Tenant namespace for data isolation",
+    )
+    trace_id: str | None = Field(
+        default=None, description="Client-provided trace ID for distributed tracing"
+    )
+    prompt: str = Field(
+        ..., min_length=1, max_length=12000, description="User prompt / task"
+    )
+    tools_allowed: list[str] = Field(
+        default_factory=list, description="Explicitly permitted tool names for this run"
+    )
+    spend_cap_usd: float | None = Field(
+        default=None, ge=0, le=10000, description="Per-run spending cap override"
+    )
+    require_hitl: bool = Field(
+        default=False, description="Force human-in-the-loop approval before any write"
+    )
     metadata: dict[str, Any] = Field(default_factory=dict)
 
 

@@ -17,20 +17,18 @@ import hashlib
 import time
 from typing import Any
 
-from langgraph.graph import StateGraph, END
-from pydantic import BaseModel, Field
-
 from app.gateway_client import GatewayClient
 from app.mcp_client import MCPClient
-from app.verification import VerificationGate
 from app.models import (
     AgentRequest,
     AgentResponse,
     ApprovalState,
-    ToolCategory,
     VerificationDecision,
     VerificationResult,
 )
+from app.verification import VerificationGate
+from langgraph.graph import END, StateGraph
+from pydantic import BaseModel, Field
 
 
 class OrchestratorState(BaseModel):
@@ -164,7 +162,11 @@ class AgentOrchestrator:
                 )
 
         # Any failed verification blocks the run
-        failed = [d for d in state.verification_decisions if d.result == VerificationResult.FAIL]
+        failed = [
+            d
+            for d in state.verification_decisions
+            if d.result == VerificationResult.FAIL
+        ]
         if failed:
             state.status = "blocked"
             state.error = "verification_failed: " + "; ".join(
@@ -176,7 +178,9 @@ class AgentOrchestrator:
         """Decide whether to execute, await HITL, or error."""
         if state.status == "blocked" or state.error:
             return "error"
-        if any(a["state"] == ApprovalState.REQUIRES_HITL.value for a in state.approvals):
+        if any(
+            a["state"] == ApprovalState.REQUIRES_HITL.value for a in state.approvals
+        ):
             return "await_hitl"
         return "execute"
 
@@ -285,7 +289,11 @@ class AgentOrchestrator:
         for d in verification_decisions:
             if isinstance(d, dict):
                 result_val = d.get("result")
-                result_str = result_val.value if hasattr(result_val, "value") else str(result_val)
+                result_str = (
+                    result_val.value
+                    if hasattr(result_val, "value")
+                    else str(result_val)
+                )
                 verification_results.append(
                     {
                         "tool": d.get("tool_name"),

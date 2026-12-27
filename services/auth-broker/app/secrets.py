@@ -7,7 +7,7 @@ bounded by a TTL, and logged with trace_id + tenant_id for audit.
 from __future__ import annotations
 
 import os
-from typing import Any, Optional
+from typing import Any
 
 import structlog
 
@@ -20,9 +20,9 @@ class SecretsManager:
     def __init__(
         self,
         backend: str = "vault",  # "vault" | "aws_secrets_manager"
-        vault_url: Optional[str] = None,
-        vault_token: Optional[str] = None,
-        aws_region: Optional[str] = None,
+        vault_url: str | None = None,
+        vault_token: str | None = None,
+        aws_region: str | None = None,
     ) -> None:
         self.backend = backend
         self.vault_url = vault_url
@@ -33,7 +33,7 @@ class SecretsManager:
         self,
         secret_path: str,
         tenant_id: str,
-        trace_id: Optional[str] = None,
+        trace_id: str | None = None,
         ttl_seconds: int = 300,
     ) -> dict[str, Any]:
         """Retrieve a secret value with TTL metadata."""

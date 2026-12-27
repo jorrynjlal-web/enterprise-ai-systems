@@ -11,7 +11,6 @@ from typing import Any
 
 import httpx
 import structlog
-
 from app.models import SSOProvider
 
 logger = structlog.get_logger("auth_broker.sso")
@@ -63,11 +62,17 @@ class SSOClient:
 
     async def health(self) -> dict[str, Any]:
         try:
-            resp = await self._client.get(f"{self.issuer_url}/.well-known/openid-configuration")
+            resp = await self._client.get(
+                f"{self.issuer_url}/.well-known/openid-configuration"
+            )
             resp.raise_for_status()
             return {"status": "healthy", "provider": self.provider.value}
         except Exception as exc:  # noqa: BLE001
-            return {"status": "degraded", "provider": self.provider.value, "error": str(exc)}
+            return {
+                "status": "degraded",
+                "provider": self.provider.value,
+                "error": str(exc),
+            }
 
     async def close(self) -> None:
         await self._client.aclose()

@@ -8,7 +8,6 @@ Target: 95%+ schema validation pass rate across 50 test payloads.
 from __future__ import annotations
 
 from app.models import AgentRequest, ToolCategory, VerificationResult
-from app.verification import VerificationGate
 
 
 # ---------------------------------------------------------------------------
@@ -84,7 +83,7 @@ def test_spend_cap_allows_under_limit(verification_gate):
 
 
 def test_daily_spend_cap_accumulates(verification_gate):
-    d1 = asyncio_run(
+    asyncio_run(
         verification_gate.verify(
             tool_name="erp_write",
             category=ToolCategory.WRITE,
@@ -239,7 +238,7 @@ def test_tenant_isolation_in_verification(verification_gate):
 # ---------------------------------------------------------------------------
 # 7. Orchestrator end-to-end with fake clients
 # ---------------------------------------------------------------------------
-import asyncio  # noqa: E402
+import asyncio
 
 
 def asyncio_run(coro):

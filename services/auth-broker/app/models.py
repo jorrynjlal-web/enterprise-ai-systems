@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
-from typing import Any, Optional
-from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -34,7 +32,7 @@ class AuthRequest(BaseModel):
     sso_token: str = Field(..., description="Opaque SSO token from client IdP")
     tenant_id: str = Field(..., min_length=1, max_length=128)
     requested_scopes: list[TokenScope] = Field(default_factory=list)
-    trace_id: Optional[str] = None
+    trace_id: str | None = None
 
 
 class TokenResponse(BaseModel):
@@ -47,9 +45,9 @@ class TokenResponse(BaseModel):
     expires_in_seconds: int = Field(..., ge=60, le=86400)
     scopes: list[TokenScope]
     tenant_id: str
-    issued_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    issued_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     expires_at: datetime
-    trace_id: Optional[str] = None
+    trace_id: str | None = None
 
 
 class SecretRequest(BaseModel):
@@ -59,7 +57,7 @@ class SecretRequest(BaseModel):
 
     secret_path: str = Field(..., description="Vault path or Secrets Manager secret ID")
     tenant_id: str
-    trace_id: Optional[str] = None
+    trace_id: str | None = None
 
 
 class SecretResponse(BaseModel):
@@ -70,8 +68,8 @@ class SecretResponse(BaseModel):
     secret_path: str
     value: str
     ttl_seconds: int
-    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    trace_id: Optional[str] = None
+    retrieved_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+    trace_id: str | None = None
 
 
 class HealthResponse(BaseModel):

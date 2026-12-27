@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+from typing import Any
+
 import structlog
-from datetime import datetime, timezone
-from typing import Any, Optional
 
 logger = structlog.get_logger("telemetry.worm_store")
 
@@ -36,7 +36,9 @@ class WormStore:
             f"{record['actor_ssn']}:{record['action']}:{record['target_system']}:"
             f"{record['tenant_id']}:{record['trace_id']}:{record['span_id']}"
         )
-        signature = hmac.new(WORM_KEY, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+        signature = hmac.new(
+            WORM_KEY, canonical.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
         record["signature"] = signature
 
         self._records.append(dict(record))
@@ -51,7 +53,7 @@ class WormStore:
 
         return record["record_id"]
 
-    def read(self, record_id: str) -> Optional[dict[str, Any]]:
+    def read(self, record_id: str) -> dict[str, Any] | None:
         """Read an audit record by ID (read-only, no modification)."""
         for record in self._records:
             if record["record_id"] == record_id:
@@ -65,7 +67,9 @@ class WormStore:
             f"{record['actor_ssn']}:{record['action']}:{record['target_system']}:"
             f"{record['tenant_id']}:{record['trace_id']}:{record['span_id']}"
         )
-        expected = hmac.new(WORM_KEY, canonical.encode("utf-8"), hashlib.sha256).hexdigest()
+        expected = hmac.new(
+            WORM_KEY, canonical.encode("utf-8"), hashlib.sha256
+        ).hexdigest()
         return hmac.compare_digest(expected, record.get("signature", ""))
 
     def list_by_tenant(self, tenant_id: str, limit: int = 100) -> list[dict[str, Any]]:
@@ -75,7 +79,7 @@ class WormStore:
         return records[:limit]
 
 
-_worm_store: Optional[WormStore] = None
+_worm_store: WormStore | None = None
 
 
 def get_worm_store() -> WormStore:

@@ -10,23 +10,23 @@ Endpoints:
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import structlog
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
-
 from app.models import (
     AuthRequest,
     HealthResponse,
     SecretRequest,
     SecretResponse,
+    SSOProvider,
     TokenResponse,
     TokenScope,
 )
 from app.secrets import get_secret_manager
 from app.sso import SSOClient
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 logger = structlog.get_logger("auth_broker.app")
 
@@ -118,12 +118,19 @@ async def authenticate(request: AuthRequest) -> TokenResponse:
     role_to_scopes = {
         "analyst": [TokenScope.READ_ONLY],
         "operator": [TokenScope.READ_ONLY, TokenScope.WRITE],
-        "admin": [TokenScope.READ_ONLY, TokenScope.WRITE, TokenScope.DESTRUCTIVE, TokenScope.ADMIN],
+        "admin": [
+            TokenScope.READ_ONLY,
+            TokenScope.WRITE,
+            TokenScope.DESTRUCTIVE,
+            TokenScope.ADMIN,
+        ],
     }
     allowed_scopes = role_to_scopes.get(role, [TokenScope.READ_ONLY])
-    granted = [s for s in request.requested_scopes if s in allowed_scopes] or allowed_scopes[:1]
+    granted = [
+        s for s in request.requested_scopes if s in allowed_scopes
+    ] or allowed_scopes[:1]
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     ttl = 900  # 15 minutes default for access tokens
     access_token = f"at_{request.tenant_id}_{role}_{now.timestamp():.0f}"
 
@@ -148,7 +155,7 @@ async def get_secret(request: SecretRequest) -> SecretResponse:
         trace_id=request.trace_id,
         ttl_seconds=300,
     )
-    result["retrieved_at"] = datetime.now(timezone.utc)
+    result["retrieved_at"] = datetime.now(UTC)
     return SecretResponse(**result)
 
 

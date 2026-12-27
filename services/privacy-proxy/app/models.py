@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from enum import Enum
-from typing import Any, Optional
-from uuid import UUID, uuid4
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -30,7 +28,7 @@ class RedactionRequest(BaseModel):
 
     content: str = Field(..., min_length=1, max_length=50000)
     tenant_id: str = Field(..., min_length=1, max_length=128)
-    trace_id: Optional[str] = None
+    trace_id: str | None = None
     action: RedactionAction = RedactionAction.MASK
 
 
@@ -43,7 +41,7 @@ class RedactionResponse(BaseModel):
     pii_detected: bool
     pii_types: list[str] = Field(default_factory=list)
     redactions_applied: int = 0
-    trace_id: Optional[str] = None
+    trace_id: str | None = None
 
 
 class ErasureRequest(BaseModel):
@@ -53,8 +51,8 @@ class ErasureRequest(BaseModel):
 
     tenant_id: str = Field(..., min_length=1, max_length=128)
     subject_id: str = Field(..., min_length=1, max_length=128)
-    reason: Optional[str] = None
-    trace_id: Optional[str] = None
+    reason: str | None = None
+    trace_id: str | None = None
 
 
 class ErasureResponse(BaseModel):
@@ -69,7 +67,7 @@ class ErasureResponse(BaseModel):
     deleted_at: datetime
     components_cleared: list[str] = Field(default_factory=list)
     receipt_hash: str
-    trace_id: Optional[str] = None
+    trace_id: str | None = None
 
 
 class HealthResponse(BaseModel):

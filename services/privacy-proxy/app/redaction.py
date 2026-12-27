@@ -8,8 +8,9 @@ phone numbers) before data leaves the client VPC.
 from __future__ import annotations
 
 import re
-import structlog
 from typing import Any
+
+import structlog
 
 logger = structlog.get_logger("privacy_proxy.redaction")
 
@@ -57,7 +58,9 @@ class RedactionEngine:
                 detected_types.append(pii_type)
                 redactions_applied += len(matches)
                 replacement = REPLACEMENTS[pii_type]
-                redacted = re.sub(pattern, replacement, redacted, flags=re.MULTILINE | re.IGNORECASE)
+                redacted = re.sub(
+                    pattern, replacement, redacted, flags=re.MULTILINE | re.IGNORECASE
+                )
 
         pii_detected = len(detected_types) > 0
 

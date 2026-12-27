@@ -1,13 +1,10 @@
 """Pytest fixtures for the eval harness."""
 
-import asyncio
 from typing import Any
 
 import pytest
-
-from app.models import AgentRequest, ToolCategory, VerificationResult
-from app.verification import VerificationGate
 from app.orchestrator import AgentOrchestrator
+from app.verification import VerificationGate
 
 
 class FakeMCPClient:

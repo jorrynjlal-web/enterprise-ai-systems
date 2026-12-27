@@ -9,9 +9,10 @@ receipt with timestamp and content hash.
 from __future__ import annotations
 
 import hashlib
-import structlog
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
+
+import structlog
 
 logger = structlog.get_logger("privacy_proxy.erasure")
 
@@ -38,7 +39,7 @@ class ErasureEngine:
 
         Returns a deletion receipt with status, timestamp, and receipt hash.
         """
-        deleted_at = datetime.now(timezone.utc)
+        deleted_at = datetime.now(UTC)
         components_cleared: list[str] = []
 
         for component in self.components:
@@ -63,7 +64,9 @@ class ErasureEngine:
                     trace_id=trace_id,
                 )
 
-        status = "completed" if len(components_cleared) == len(self.components) else "failed"
+        status = (
+            "completed" if len(components_cleared) == len(self.components) else "failed"
+        )
 
         # Build receipt hash for verifiability
         receipt_input = f"{tenant_id}:{subject_id}:{deleted_at.isoformat()}:{':'.join(components_cleared)}"

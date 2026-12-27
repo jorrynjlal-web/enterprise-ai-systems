@@ -13,18 +13,16 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 import structlog
-from fastapi import FastAPI, HTTPException, Request, status
-from fastapi.responses import JSONResponse
-
 from app.erasure import ErasureEngine
 from app.models import (
     ErasureResponse,
-    ErasureStatus,
     HealthResponse,
     RedactionRequest,
     RedactionResponse,
 )
 from app.redaction import RedactionEngine
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 logger = structlog.get_logger("privacy_proxy.app")
 

@@ -14,12 +14,11 @@ from contextlib import asynccontextmanager
 from typing import Any
 
 import structlog
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
-
 from app.models import AuditRecord, HealthResponse, SpanEvent
 from app.tracer import GenAITracer
 from app.worm_store import get_worm_store
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import JSONResponse
 
 logger = structlog.get_logger("telemetry.app")
 
